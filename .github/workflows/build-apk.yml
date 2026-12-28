@@ -54,6 +54,7 @@ jobs:
           done
           if [ -n "$ICON_FILE" ]; then
             echo "Using icon file: $ICON_FILE"
+            python3 -m pip install --quiet pillow || (sudo apt-get update && sudo apt-get install -y python3-pil)
             ICON_FILE="$ICON_FILE" python3 - <<'EOF'
           import os
           from PIL import Image
