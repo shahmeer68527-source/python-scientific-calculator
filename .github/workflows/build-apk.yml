@@ -1,32 +1,39 @@
 name: Build Android APK
-
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
+      - name: Setup Android SDK (Command Line)
+        run: |
+          set -e
+          ANDROID_SDK_ROOT="$HOME/android-sdk"
+          mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
+          if [ ! -d "$ANDROID_SDK_ROOT/cmdline-tools/latest" ]; then
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
+            unzip -q /tmp/cmdtools.zip -d "$ANDROID_SDK_ROOT/cmdline-tools"
+            mv "$ANDROID_SDK_ROOT/cmdline-tools/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+          fi
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$ANDROID_SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
       - name: Prepare Capacitor project
         run: |
           mkdir -p www
@@ -36,36 +43,27 @@ jobs:
           npx cap init "Python Scientific Calculator" "com.shahmeer.pythoncalc" --web-dir www
           npx cap add android
           npx cap copy android
-
       - name: Apply App Icon (PNG or JPG)
         run: |
           ICON_FILE=""
-          if [ -f "icon-512.png" ]; then
-            ICON_FILE="icon-512.png"
-          elif [ -f "icon.png" ]; then
-            ICON_FILE="icon.png"
-          elif [ -f "icon.jpg" ]; then
-            ICON_FILE="icon.jpg"
-          elif [ -f "icon.jpeg" ]; then
-            ICON_FILE="icon.jpeg"
-          fi
-
+          for f in icon-512.png icon.png icon.jpg icon.jpeg; do
+            if [ -f "$f" ]; then
+              ICON_FILE="$f"
+              break
+            fi
+          done
           if [ -n "$ICON_FILE" ]; then
             echo "Using icon file: $ICON_FILE"
-            python3 - <<'EOF'
+            ICON_FILE="$ICON_FILE" python3 - <<'EOF'
           import os
           from PIL import Image
-
-          icon_file = os.environ.get("ICON_FILE")
+          icon_file = os.environ["ICON_FILE"]
           src = Image.open(icon_file).convert("RGBA")
-
-          # Square crop centered to avoid stretching
           w, h = src.size
           side = min(w, h)
           left = (w - side) // 2
           top = (h - side) // 2
           src = src.crop((left, top, left + side, top + side))
-
           sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -84,15 +82,11 @@ jobs:
           else
             echo "No icon file found; using default Capacitor icon."
           fi
-        env:
-          ICON_FILE: icon-512.png
-
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
