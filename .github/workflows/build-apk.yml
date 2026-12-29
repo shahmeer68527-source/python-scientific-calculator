@@ -28,8 +28,8 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Python Scientific Calculator" "com.shahmeer.pythoncalc" --web-dir www
           npx cap add android
-           - name: Apply custom app icon if present
-          run: |
+      - name: Apply custom app icon if present
+        run: |
           if [ -f "icon.png" ]; then
             rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
             rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
@@ -48,3 +48,4 @@ jobs:
         with:
           name: python-scientific-calculator-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
