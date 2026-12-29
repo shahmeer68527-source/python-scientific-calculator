@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Python Scientific Calculator</title>
+<style>
+  :root {
+    --header-bg: #0f2035;
+    --header-text: #ffffff;
+    --header-sub: #d4af37;
+    --nav-bg: #0f2035;
+    --nav-active-bg: #f3dc93;
+    --nav-active-text: #0f2035;
+    --nav-inactive-text: #e6ecf5;
+    --app-bg: #f6f1e1;
+    --display-bg: #0f2035;
+    --display-text: #f3dc93;
+    --display-sub: #b8c4d4;
+    --keypad-bg: #e8cf80;
+    --num-btn-bg: #ffffff;
+    --num-btn-text: #0f2035;
+    --sci-btn-bg: #f1de9d;
+    --sci-btn-text: #0f2035;
+    --op-btn-bg: #d9b24c;
+    --op-btn-text: #0f2035;
+    --eq-btn-bg: #b88a22;
+    --eq-btn-text: #ffffff;
+    --ac-btn-bg: #6e1414;
+    --ac-btn-text: #ffffff;
+    --card-bg: #fdfaf0;
+    --card-border: #d4af37;
+    --card-text: #0f2035;
+    --primary-btn-bg: #0f2035;
+    --primary-btn-text: #f3dc93;
+    --form-header-bg: #edd689;
+    --form-header-text: #0f2035;
+    --matrix-box-bg: #e5c973;
+    --vault-key-bg: #ffffff;
+    --vault-key-text: #0f2035;
+    --cert-bg: #fdfaf0;
+    --cert-accent: #b88a22;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    background: var(--app-bg);
+    color: var(--card-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    background: var(--app-bg);
+    position: relative;
+    box-shadow: 0 0 24px rgba(0,0,0,0.18);
+  }
+
+  /* Header */
+  .header {
+    background: var(--header-bg);
+    color: var(--header-text);
+    padding: 10px 12px 8px;
+    flex-shrink: 0;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .logo-badge {
+    width: 40px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1.5px solid #d4af37;
+    background: rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 8px rgba(212,175,55,0.35);
+  }
+  .title-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+  .app-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--header-text);
+    line-height: 1.15;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .flag-icon {
+    font-size: 14px;
+  }
+  .app-sub {
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    color: var(--header-sub);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .h-btn {
+    border: 1px solid rgba(212,175,55,0.55);
+    background: rgba(255,255,255,0.08);
+    color: var(--header-text);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: transform 0.06s ease;
+    white-space: nowrap;
+  }
+  .h-btn.active {
+    background: var(--nav-active-bg);
+    color: var(--nav-active-text);
+    border-color: var(--nav-active-bg);
+  }
+  .h-btn.power-off {
+    background: #8a1c1c;
+    color: #fff;
+    border-color: #d9534f;
+  }
+  .h-btn:active {
+    transform: scale(0.94);
+  }
+
+  /* Navigation Tabs */
+  .nav-bar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    padding: 6px 8px;
+    background: var(--nav-bg);
+    border-top: 1px solid rgba(212,175,55,0.28);
+    flex-shrink: 0;
+  }
+  .nav-tab {
+    background: rgba(255,255,255,0.06);
+    color: var(--nav-inactive-text);
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 7px;
+    padding: 7px 2px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.06s ease;
+  }
+  .nav-tab.active {
+    background: var(--nav-active-bg);
+    color: var(--nav-active-text);
+    border-color: var(--nav-active-bg);
+  }
+  .nav-tab:active {
+    transform: scale(0.95);
+  }
+
+  /* Main Scrollable Area */
+  .main-content {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .section {
+    display: none;
+    flex-direction: column;
+    padding: 10px;
+    gap: 10px;
+    flex: 1;
+  }
+  .section.active {
+    display: flex;
+  }
+  .section.calc-section {
+    padding: 10px;
+    gap: 10px;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Display */
+  .calc-display {
+    background: var(--display-bg);
+    border: 2px solid #d4af37;
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 92px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .calc-display.powered-off {
+    background: #14191e;
+    border-color: #3a4047;
+  }
+  .calc-display.powered-off * {
+    opacity: 0.08;
+  }
+  .disp-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--display-sub);
+    letter-spacing: 0.5px;
+  }
+  .status-pills span {
+    margin-right: 6px;
+    opacity: 0.35;
+  }
+  .status-pills span.on {
+    opacity: 1;
+    color: var(--display-text);
+  }
+  .disp-expr {
+    text-align: right;
+    font-size: 15px;
+    color: var(--display-sub);
+    min-height: 20px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .disp-main {
+    text-align: right;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--display-text);
+    overflow-x: auto;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+
+  /* Keypads */
+  .keypad-wrap {
+    flex: 1;
+    background: var(--keypad-bg);
+    border: 1.5px solid #c9a43d;
+    border-radius: 16px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .keypad-wrap.powered-off {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .keypad-grid {
+    display: grid;
+    gap: 6px;
+    flex: 1;
+    height: 100%;
+  }
+  .simple-grid {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+  }
+  .sci-grid {
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+  }
+
+  .k-btn {
+    border: 1px solid rgba(15,32,53,0.16);
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 17px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+    background: var(--num-btn-bg);
+    color: var(--num-btn-text);
+    transition: transform 0.05s ease, filter 0.05s ease;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+    padding: 2px;
+  }
+  .k-btn:active {
+    transform: scale(0.95);
+    filter: brightness(0.92);
+  }
+  .k-btn.sci {
+    background: var(--sci-btn-bg);
+    color: var(--sci-btn-text);
+    font-size: 13px;
+  }
+  .k-btn.op {
+    background: var(--op-btn-bg);
+    color: var(--op-btn-text);
+    font-size: 19px;
+  }
+  .k-btn.eq {
+    background: var(--eq-btn-bg);
+    color: var(--eq-btn-text);
+    font-size: 20px;
+  }
+  .k-btn.ac {
+    background: var(--ac-btn-bg);
+    color: var(--ac-btn-text);
+    font-size: 14px;
+  }
+  .k-btn.dark {
+    background: #0f2035;
+    color: #f3dc93;
+    font-size: 12px;
+  }
+  .k-btn .shift-lbl {
+    font-size: 9px;
+    color: #7c5800;
+    font-weight: 700;
+    margin-bottom: 1px;
+  }
+  .span-2 {
+    grid-column: span 2;
+  }
+
+  /* Cards & Forms */
+  .card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-border);
+    border-radius: 14px;
+    padding: 12px;
+    color: var(--card-text);
+  }
+  .card h2 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .card p.sub {
+    font-size: 12px;
+    opacity: 0.78;
+    margin-bottom: 8px;
+  }
+  textarea, input[type="text"], input[type="number"], input[type="password"], select {
+    width: 100%;
+    border: 1.5px solid #cbb163;
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 14px;
+    background: #fff;
+    color: #0f2035;
+    outline: none;
+    user-select: text;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 76px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    align-items: center;
+  }
+  .btn {
+    border: 1.5px solid #0f2035;
+    background: #fff;
+    color: #0f2035;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: transform 0.05s ease;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn.primary {
+    background: var(--primary-btn-bg);
+    color: var(--primary-btn-text);
+    border-color: var(--primary-btn-bg);
+  }
+  .btn.danger {
+    background: #7a1717;
+    color: #fff;
+    border-color: #7a1717;
+  }
+  .btn.active-mode {
+    background: #0f2035;
+    color: #f3dc93;
+  }
+  .btn.sm {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  /* Stats Results */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .stat-item {
+    background: #fff;
+    border: 1px solid #e2cf93;
+    border-radius: 9px;
+    padding: 7px 9px;
+    font-size: 12px;
+    font-family: ui-monospace, monospace;
+  }
+  .stat-item strong {
+    display: block;
+    font-family: inherit;
+    font-size: 11px;
+    color: #6b5310;
+  }
+  .steps-box {
+    margin-top: 10px;
+    background: #fff;
+    border: 1px solid #d4af37;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+    font-family: ui-monospace, monospace;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+
+  /* Equations */
+  .eq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .eq-tile {
+    border: 1.5px solid #cbb163;
+    background: #fff;
+    border-radius: 9px;
+    padding: 7px 8px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 11px;
+    color: #0f2035;
+  }
+  .eq-tile.active {
+    background: #0f2035;
+    color: #f3dc93;
+    border-color: #0f2035;
+  }
+  .eq-tile .eq-id {
+    font-weight: 800;
+    font-size: 12px;
+    display: block;
+  }
+  .eq-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .eq-inputs label {
+    font-size: 11px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  /* Matrix */
+  .mat-box {
+    background: var(--matrix-box-bg);
+    border: 1.5px solid #b58d25;
+    border-radius: 12px;
+    padding: 9px;
+    margin-top: 8px;
+  }
+  .mat-box h4 {
+    font-size: 12px;
+    margin-bottom: 6px;
+    color: #0f2035;
+  }
+  .mat-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .mat-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .mat-grid-2 input, .mat-grid-3 input {
+    text-align: center;
+    padding: 7px 4px;
+    font-weight: 700;
+  }
+
+  /* Formulas */
+  .acc-item {
+    border: 1.5px solid #c9a43d;
+    border-radius: 11px;
+    overflow: hidden;
+    margin-top: 8px;
+    background: #fff;
+  }
+  .acc-head {
+    width: 100%;
+    background: var(--form-header-bg);
+    color: var(--form-header-text);
+    border: none;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .acc-body {
+    display: none;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .acc-body.open {
+    display: block;
+  }
+  .formula-row {
+    padding: 6px 0;
+    border-bottom: 1px dashed #e2d198;
+  }
+  .formula-row:last-child { border-bottom: none; }
+  .formula-name { font-weight: 700; color: #0f2035; }
+  .formula-expr { font-family: ui-monospace, monospace; color: #5c4300; font-size: 12px; }
+
+  /* Trig Table */
+  .table-wrap {
+    overflow-x: auto;
+    margin-top: 8px;
+    border: 1px solid #cbb163;
+    border-radius: 10px;
+    background: #fff;
+  }
+  table.trig-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    text-align: center;
+  }
+  table.trig-table th, table.trig-table td {
+    padding: 6px 5px;
+    border-bottom: 1px solid #efe4bf;
+    white-space: nowrap;
+  }
+  table.trig-table th {
+    background: #0f2035;
+    color: #f3dc93;
+    position: sticky;
+    top: 0;
+  }
+
+  /* Vault */
+  .pin-dots {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .pin-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2px solid #9a7418;
+    background: transparent;
+  }
+  .pin-dot.filled {
+    background: #0f2035;
+    border-color: #0f2035;
+  }
+  .vault-keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+  .v-key {
+    background: var(--vault-key-bg);
+    color: var(--vault-key-text);
+    border: 1.5px solid #d8be73;
+    border-radius: 12px;
+    padding: 15px 0;
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.08);
+  }
+  .v-key:active { transform: scale(0.95); }
+  .note-item {
+    background: #fff;
+    border: 1px solid #dec780;
+    border-radius: 9px;
+    padding: 8px;
+    margin-top: 6px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .gallery-item {
+    background: #fff;
+    border: 1px solid #dec780;
+    border-radius: 9px;
+    overflow: hidden;
+    position: relative;
+  }
+  .gallery-item img, .gallery-item video {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    display: block;
+  }
+  .gallery-del {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: rgba(122,23,23,0.9);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 10px;
+    padding: 2px 6px;
+    cursor: pointer;
+  }
+
+  /* Ownership Certificate */
+  .cert-card {
+    background: var(--cert-bg);
+    border: 2px solid var(--cert-accent);
+    border-radius: 16px;
+    padding: 16px 14px;
+    text-align: center;
+  }
+  .cert-top {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--cert-accent);
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .cert-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: #0f2035;
+    margin-top: 4px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2cf93;
+    cursor: pointer;
+  }
+  .cert-fields {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+    text-align: left;
+  }
+  .cert-box {
+    background: #fff;
+    border: 1.5px solid #dec884;
+    border-radius: 10px;
+    padding: 9px 10px;
+    cursor: pointer;
+  }
+  .cert-box .c-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--cert-accent);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  .cert-box .c-val {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f2035;
+    margin-top: 4px;
+    word-break: break-word;
+  }
+  .cert-footer {
+    margin-top: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #5c4b1c;
+    cursor: pointer;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8,16,28,0.68);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 999;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fdfaf0;
+    border: 2px solid #d4af37;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 14px;
+    color: #0f2035;
+  }
+  .modal-box h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .color-group-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #7c5800;
+    margin: 10px 0 6px;
+    border-bottom: 1px solid #e5d296;
+    padding-bottom: 2px;
+  }
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .color-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #fff;
+    border: 1px solid #e0ca85;
+    border-radius: 8px;
+    padding: 5px 7px;
+  }
+  .color-row input[type="color"] {
+    width: 30px;
+    height: 24px;
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f2035;
+    color: #f3dc93;
+    border: 1px solid #d4af37;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    display: none;
+    z-index: 1200;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-top">
+      <div class="logo-badge" aria-label="Infinity Logo">
+        <svg width="34" height="18" viewBox="0 0 80 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="infGold" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f6d365"/>
+              <stop offset="50%" stop-color="#fff3c4"/>
+              <stop offset="100%" stop-color="#d4af37"/>
+            </linearGradient>
+          </defs>
+          <path d="M40 20 C31 6, 10 6, 10 20 C10 34, 31 34, 40 20 C49 6, 70 6, 70 20 C70 34, 49 34, 40 20 Z" stroke="url(#infGold)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="title-wrap">
+        <div class="app-title">Python Scientific Calculator <span class="flag-icon">🇵🇰</span></div>
+        <div class="app-sub">NOT FOR LOSERS</div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button class="h-btn active" id="modeToggleBtn" data-sound="1">SIM</button>
+      <button class="h-btn" id="angleToggleBtn" data-sound="1">DEG</button>
+      <button class="h-btn" id="powerToggleBtn" data-sound="1">ON</button>
+      <button class="h-btn" id="colorModalBtn" data-sound="1">Colors</button>
+      <button class="h-btn" id="soundToggleBtn" data-sound="0" title="Toggle Click Sound">🔊 ON</button>
+    </div>
+  </header>
+
+  <!-- Navigation Bar -->
+  <nav class="nav-bar">
+    <button class="nav-tab active" data-tab="calc">Calc</button>
+    <button class="nav-tab" data-tab="stats">Stats</button>
+    <button class="nav-tab" data-tab="eq">Eq</button>
+    <button class="nav-tab" data-tab="mat">Mat</button>
+    <button class="nav-tab" data-tab="form">Form</button>
+    <button class="nav-tab" data-tab="vault">Vault</button>
+    <button class="nav-tab" data-tab="owner">Ow...</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- CALC SECTION -->
+    <section id="sec-calc" class="section calc-section active">
+      <div class="calc-display" id="calcDisplay">
+        <div class="disp-status">
+          <div class="status-pills">
+            <span id="pillShift">SHIFT</span>
+            <span id="pillAlpha">ALPHA</span>
+            <span id="pillAngle" class="on">DEG</span>
+          </div>
+          <div id="pillAns">ANS: 0</div>
+        </div>
+        <div class="disp-expr" id="dispExpr"></div>
+        <div class="disp-main" id="dispMain">0</div>
+      </div>
+
+      <div class="keypad-wrap" id="keypadWrap">
+        <!-- Simple Keypad -->
+        <div class="keypad-grid simple-grid" id="simpleKeypad">
+          <button class="k-btn ac" data-key="AC">AC</button>
+          <button class="k-btn sci" data-key="DEL">DEL</button>
+          <button class="k-btn sci" data-key="%">%</button>
+          <button class="k-btn op" data-key="÷">÷</button>
+
+          <button class="k-btn" data-key="7">7</button>
+          <button class="k-btn" data-key="8">8</button>
+          <button class="k-btn" data-key="9">9</button>
+          <button class="k-btn op" data-key="×">×</button>
+
+          <button class="k-btn" data-key="4">4</button>
+          <button class="k-btn" data-key="5">5</button>
+          <button class="k-btn" data-key="6">6</button>
+          <button class="k-btn op" data-key="-">−</button>
+
+          <button class="k-btn" data-key="1">1</button>
+          <button class="k-btn" data-key="2">2</button>
+          <button class="k-btn" data-key="3">3</button>
+          <button class="k-btn op" data-key="+">+</button>
+
+          <button class="k-btn" data-key="0">0</button>
+          <button class="k-btn" data-key="00">00</button>
+          <button class="k-btn" data-key=".">.</button>
+          <button class="k-btn eq" data-key="=">=</button>
+
+          <button class="k-btn sci span-2" data-key="ANS">ANS</button>
+          <button class="k-btn sci" data-key="(">(</button>
+          <button class="k-btn sci" data-key=")">)</button>
+        </div>
+
+        <!-- Scientific Keypad -->
+        <div class="keypad-grid sci-grid" id="sciKeypad" style="display:none;">
+          <button class="k-btn dark" data-key="SHIFT">SHIFT</button>
+          <button class="k-btn dark" data-key="ALPHA">ALPHA</button>
+          <button class="k-btn dark" data-key="MODE">MODE</button>
+          <button class="k-btn sci" data-key="DEL">DEL</button>
+          <button class="k-btn ac" data-key="AC">AC</button>
+
+          <button class="k-btn sci" data-key="sin"><span class="shift-lbl">sin⁻¹</span>sin</button>
+          <button class="k-btn sci" data-key="cos"><span class="shift-lbl">cos⁻¹</span>cos</button>
+          <button class="k-btn sci" data-key="tan"><span class="shift-lbl">tan⁻¹</span>tan</button>
+          <button class="k-btn sci" data-key="log"><span class="shift-lbl">10ˣ</span>log</button>
+          <button class="k-btn sci" data-key="ln"><span class="shift-lbl">eˣ</span>ln</button>
+
+          <button class="k-btn sci" data-key="sinh"><span class="shift-lbl">sinh⁻¹</span>sinh</button>
+          <button class="k-btn sci" data-key="cosh"><span class="shift-lbl">cosh⁻¹</span>cosh</button>
+          <button class="k-btn sci" data-key="tanh"><span class="shift-lbl">tanh⁻¹</span>tanh</button>
+          <button class="k-btn sci" data-key="sqrt"><span class="shift-lbl">∛</span>√</button>
+          <button class="k-btn sci" data-key="sq"><span class="shift-lbl">x³</span>x²</button>
+
+          <button class="k-btn sci" data-key="pow"><span class="shift-lbl">ⁿ√</span>xʸ</button>
+          <button class="k-btn sci" data-key="inv"><span class="shift-lbl">x!</span>x⁻¹</button>
+          <button class="k-btn sci" data-key="nCr"><span class="shift-lbl">nPr</span>nCr</button>
+          <button class="k-btn sci" data-key="(">(</button>
+          <button class="k-btn sci" data-key=")">)</button>
+
+          <button class="k-btn sci" data-key="π">π</button>
+          <button class="k-btn sci" data-key="e">e</button>
+          <button class="k-btn sci" data-key="|">|x|</button>
+          <button class="k-btn sci" data-key="Exp">Exp</button>
+          <button class="k-btn sci" data-key="Rand">Rand</button>
+
+          <button class="k-btn" data-key="7">7</button>
+          <button class="k-btn" data-key="8">8</button>
+          <button class="k-btn" data-key="9">9</button>
+          <button class="k-btn op" data-key="÷">÷</button>
+          <button class="k-btn sci" data-key="%">%</button>
+
+          <button class="k-btn" data-key="4">4</button>
+          <button class="k-btn" data-key="5">5</button>
+          <button class="k-btn" data-key="6">6</button>
+          <button class="k-btn op" data-key="×">×</button>
+          <button class="k-btn sci" data-key=",">,</button>
+
+          <button class="k-btn" data-key="1">1</button>
+          <button class="k-btn" data-key="2">2</button>
+          <button class="k-btn" data-key="3">3</button>
+          <button class="k-btn op" data-key="-">−</button>
+          <button class="k-btn sci" data-key="ANS">ANS</button>
+
+          <button class="k-btn" data-key="0">0</button>
+          <button class="k-btn" data-key="00">00</button>
+          <button class="k-btn" data-key=".">.</button>
+          <button class="k-btn op" data-key="+">+</button>
+          <button class="k-btn eq" data-key="=">=</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS SECTION -->
+    <section id="sec-stats" class="section">
+      <div class="card">
+        <h2>Statistics Solver</h2>
+        <p class="sub">Enter numbers separated by commas or spaces</p>
+        <textarea id="statsInput" placeholder="12, 15, 18, 20, 20, 25, 30, 35">12, 15, 18, 20, 20, 25, 30, 35</textarea>
+        <div class="btn-row">
+          <button class="btn active-mode" id="statsOnlyBtn">Only Answer</button>
+          <button class="btn" id="statsStepBtn">Step-by-Step</button>
+          <button class="btn primary" id="statsSolveBtn">SOLVE</button>
+        </div>
+      </div>
+      <div id="statsOutput"></div>
+    </section>
+
+    <!-- EQUATIONS SECTION -->
+    <section id="sec-eq" class="section">
+      <div class="card">
+        <h2>Equations Solver (Eq 1 – Eq 25)</h2>
+        <p class="sub">Tap any equation below (Matric, 1st Year, 2nd Year & BSc)</p>
+        <div class="eq-grid" id="eqGrid"></div>
+      </div>
+      <div class="card" id="eqSolverCard">
+        <h2 id="eqTitle">Eq 1: Linear (ax + b = 0)</h2>
+        <div class="eq-inputs" id="eqInputs"></div>
+        <div class="btn-row">
+          <button class="btn active-mode" id="eqOnlyBtn">Only Answer</button>
+          <button class="btn" id="eqStepBtn">Step-by-Step</button>
+          <button class="btn primary" id="eqSolveBtn">SOLVE</button>
+        </div>
+        <div id="eqOutput"></div>
+      </div>
+    </section>
+
+    <!-- MATRIX SECTION -->
+    <section id="sec-mat" class="section">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2>Matrix Solver</h2>
+          <div style="display:flex;gap:4px;">
+            <button class="btn sm active-mode" id="mat2Btn">2×2</button>
+            <button class="btn sm" id="mat3Btn">3×3</button>
+          </div>
+        </div>
+        <div class="btn-row" id="matOpsRow">
+          <button class="btn sm active-mode" data-op="A+B">A+B</button>
+          <button class="btn sm" data-op="A-B">A−B</button>
+          <button class="btn sm" data-op="AxB">A×B</button>
+          <button class="btn sm" data-op="A÷B">A÷B</button>
+          <button class="btn sm" data-op="|A|">|A|</button>
+          <button class="btn sm" data-op="A-1">A⁻¹</button>
+          <button class="btn sm" data-op="AT">Aᵀ</button>
+          <button class="btn sm" data-op="Amod">A mod</button>
+        </div>
+        <div class="mat-box">
+          <h4>Matrix A</h4>
+          <div id="matAGrid" class="mat-grid-2"></div>
+        </div>
+        <div class="mat-box" id="matBBox">
+          <h4>Matrix B</h4>
+          <div id="matBGrid" class="mat-grid-2"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn active-mode" id="matOnlyBtn">Only Answer</button>
+          <button class="btn" id="matStepBtn">Step-by-Step</button>
+          <button class="btn primary" id="matSolveBtn">SOLVE</button>
+        </div>
+      </div>
+      <div id="matOutput"></div>
+    </section>
+
+    <!-- FORMULAS SECTION -->
+    <section id="sec-form" class="section">
+      <div class="card">
+        <div class="btn-row" style="margin-top:0;" id="formTabs">
+          <button class="btn sm active-mode" data-cat="math">Math (72)</button>
+          <button class="btn sm" data-cat="physics">Physics (52)</button>
+          <button class="btn sm" data-cat="stats">Stats (42)</button>
+          <button class="btn sm" data-cat="computer">Computer (24)</button>
+          <button class="btn sm" data-cat="trig">Trig Table</button>
+        </div>
+        <div id="formContent"></div>
+      </div>
+    </section>
+
+    <!-- VAULT SECTION -->
+    <section id="sec-vault" class="section">
+      <div id="vaultLockedView" class="card" style="text-align:center;">
+        <h2>Private Student Vault</h2>
+        <p class="sub">Enter your 4-digit PIN to unlock</p>
+        <div class="pin-dots" id="vaultPinDots">
+          <div class="pin-dot"></div>
+          <div class="pin-dot"></div>
+          <div class="pin-dot"></div>
+          <div class="pin-dot"></div>
+        </div>
+        <div class="vault-keypad" id="vaultKeypad">
+          <button class="v-key" data-vkey="1">1</button>
+          <button class="v-key" data-vkey="2">2</button>
+          <button class="v-key" data-vkey="3">3</button>
+          <button class="v-key" data-vkey="4">4</button>
+          <button class="v-key" data-vkey="5">5</button>
+          <button class="v-key" data-vkey="6">6</button>
+          <button class="v-key" data-vkey="7">7</button>
+          <button class="v-key" data-vkey="8">8</button>
+          <button class="v-key" data-vkey="9">9</button>
+          <button class="v-key" data-vkey="C">C</button>
+          <button class="v-key" data-vkey="0">0</button>
+          <button class="v-key" data-vkey="B">←</button>
+        </div>
+      </div>
+
+      <div id="vaultUnlockedView" style="display:none;flex-direction:column;gap:10px;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2>Vault Unlocked</h2>
+            <span id="vaultTimerBadge" style="background:#0f2035;color:#f3dc93;padding:4px 10px;border-radius:14px;font-size:12px;font-weight:800;">01:00</span>
+          </div>
+          <div class="btn-row" id="vaultTimerBtns">
+            <button class="btn sm" data-sec="30">30s</button>
+            <button class="btn sm active-mode" data-sec="60">1m</button>
+            <button class="btn sm" data-sec="120">2m</button>
+            <button class="btn sm" data-sec="180">3m</button>
+            <button class="btn sm danger" id="vaultLockNowBtn">Lock</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Notes</h2>
+          <textarea id="vaultNoteInput" placeholder="Write a private note..."></textarea>
+          <div class="btn-row">
+            <button class="btn primary" id="vaultSaveNoteBtn">Save Note</button>
+          </div>
+          <div id="vaultNotesList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Photos & Videos Gallery</h2>
+          <div class="btn-row">
+            <label class="btn" style="cursor:pointer;">+ Add Photo<input type="file" id="vaultPhotoInput" accept="image/*" hidden /></label>
+            <label class="btn" style="cursor:pointer;">+ Add Video<input type="file" id="vaultVideoInput" accept="video/*" hidden /></label>
+          </div>
+          <div class="gallery-grid" id="vaultGallery"></div>
+        </div>
+
+        <div class="card">
+          <h2>Change Vault PIN</h2>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+            <input type="password" id="vaultOldPin" maxlength="4" placeholder="Old PIN" />
+            <input type="password" id="vaultNewPin" maxlength="4" placeholder="New 4-digit PIN" />
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="vaultUpdatePinBtn">Update PIN</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OWNERSHIP SECTION -->
+    <section id="sec-owner" class="section">
+      <div class="cert-card">
+        <div class="cert-top" id="certTopText">PYTHON</div>
+        <div class="cert-title" id="certMainTitle">OWNERSHIP CERTIFICATE</div>
+        <div class="cert-fields" id="certFieldsGrid"></div>
+        <div class="cert-footer" id="certFooterText">🔒 Secure Ownership ID</div>
+      </div>
+      <div class="card">
+        <div class="btn-row" style="margin-top:0;justify-content:center;">
+          <button class="btn sm primary" id="certAddFieldBtn">+ Add Field</button>
+          <button class="btn sm" id="certChangePinBtn">Change Owner PIN</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Colors Modal -->
+<div class="modal-backdrop" id="colorModal">
+  <div class="modal-box">
+    <h3>Customize All Colors <button class="btn sm" id="closeColorModal">✕</button></h3>
+    <div id="colorPickersWrap"></div>
+    <div class="btn-row" style="margin-top:12px;justify-content:space-between;">
+      <button class="btn danger" id="resetColorsBtn">Reset Colors</button>
+      <button class="btn primary" id="doneColorsBtn">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ownership PIN Modal (strictly blank, no hints) -->
+<div class="modal-backdrop" id="ownerPinModal">
+  <div class="modal-box">
+    <h3>Enter Security PIN <button class="btn sm" id="closeOwnerPinModal">✕</button></h3>
+    <input type="password" id="ownerPinInput" placeholder="Enter PIN" autocomplete="off" />
+    <div class="btn-row">
+      <button class="btn primary" id="ownerPinVerifyBtn">Verify</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ownership Editor Modal -->
+<div class="modal-backdrop" id="ownerEditModal">
+  <div class="modal-box">
+    <h3 id="ownerEditHeading">Edit Details <button class="btn sm" id="closeOwnerEditModal">✕</button></h3>
+    <div id="ownerEditBody"></div>
+    <div class="btn-row" id="ownerEditActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastMsg"></div>
+
+<script>
+(() => {
+  // ===== SOUND ENGINE (Web Audio API, zero-lag pre-rendered AudioBuffer) =====
+  let soundEnabled = JSON.parse(localStorage.getItem('psc_sound') || 'true');
+  let audioCtx = null;
+  let tickBuffer = null;
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      const sr = audioCtx.sampleRate;
+      const len = Math.floor(sr * 0.018);
+      tickBuffer = audioCtx.createBuffer(1, len, sr);
+      const data = tickBuffer.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const env = Math.exp(-t * 280);
+        data[i] = Math.sin(2 * Math.PI * 1350 * t) * env * 0.25;
+      }
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTick() {
+    if (!soundEnabled) return;
+    initAudio();
+    if (!audioCtx || !tickBuffer) return;
+    const src = audioCtx.createBufferSource();
+    src.buffer = tickBuffer;
+    src.connect(audioCtx.destination);
+    src.start(0);
+  }
+
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
+  function updateSoundBtn() {
+    soundToggleBtn.textContent = soundEnabled ? '🔊 ON' : '🔇 OFF';
+    soundToggleBtn.classList.toggle('active', soundEnabled);
+  }
+  updateSoundBtn();
+  soundToggleBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    soundEnabled = !soundEnabled;
+    localStorage.setItem('psc_sound', JSON.stringify(soundEnabled));
+    updateSoundBtn();
+    if (soundEnabled) playTick();
+  });
+
+  // Global tick sound on any interactive button
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('button, .cert-box, .cert-top, .cert-title, .cert-footer');
+    if (btn && btn.id !== 'soundToggleBtn' && btn.dataset.sound !== '0') {
+      playTick();
+    }
+  }, { passive: true });
+
+  function toast(msg) {
+    const el = document.getElementById('toastMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.style.display = 'none'; }, 1900);
+  }
+
+  // ===== COLOR CUSTOMIZER =====
+  const DEFAULT_COLORS = {
+    '--header-bg': '#0f2035',
+    '--header-text': '#ffffff',
+    '--header-sub': '#d4af37',
+    '--nav-bg': '#0f2035',
+    '--nav-active-bg': '#f3dc93',
+    '--nav-active-text': '#0f2035',
+    '--app-bg': '#f6f1e1',
+    '--display-bg': '#0f2035',
+    '--display-text': '#f3dc93',
+    '--keypad-bg': '#e8cf80',
+    '--num-btn-bg': '#ffffff',
+    '--num-btn-text': '#0f2035',
+    '--sci-btn-bg': '#f1de9d',
+    '--sci-btn-text': '#0f2035',
+    '--op-btn-bg': '#d9b24c',
+    '--op-btn-text': '#0f2035',
+    '--eq-btn-bg': '#b88a22',
+    '--ac-btn-bg': '#6e1414',
+    '--card-bg': '#fdfaf0',
+    '--card-border': '#d4af37',
+    '--card-text': '#0f2035',
+    '--primary-btn-bg': '#0f2035',
+    '--form-header-bg': '#edd689',
+    '--matrix-box-bg': '#e5c973',
+    '--vault-key-bg': '#ffffff',
+    '--cert-bg': '#fdfaf0',
+    '--cert-accent': '#b88a22'
+  };
+
+  const COLOR_GROUPS = [
+    {
+      title: 'Header & Navigation',
+      items: [
+        ['--header-bg', 'Header BG'], ['--header-text', 'Header Text'],
+        ['--header-sub', 'Subtitle Gold'], ['--nav-bg', 'Nav Bar BG'],
+        ['--nav-active-bg', 'Active Tab BG'], ['--nav-active-text', 'Active Tab Text']
+      ]
+    },
+    {
+      title: 'Calculator & Display',
+      items: [
+        ['--app-bg', 'App Background'], ['--display-bg', 'Display BG'],
+        ['--display-text', 'Display Text'], ['--keypad-bg', 'Keypad BG'],
+        ['--num-btn-bg', 'Number Key BG'], ['--num-btn-text', 'Number Text'],
+        ['--sci-btn-bg', 'Sci Key BG'], ['--sci-btn-text', 'Sci Key Text'],
+        ['--op-btn-bg', 'Operator BG'], ['--op-btn-text', 'Operator Text'],
+        ['--eq-btn-bg', 'Equals Key BG'], ['--ac-btn-bg', 'AC Key BG']
+      ]
+    },
+    {
+      title: 'Cards & Sections',
+      items: [
+        ['--card-bg', 'Card BG'], ['--card-border', 'Card Border'],
+        ['--card-text', 'Card Text'], ['--primary-btn-bg', 'Action Btn BG'],
+        ['--form-header-bg', 'Formula Head'], ['--matrix-box-bg', 'Matrix Box'],
+        ['--vault-key-bg', 'Vault Key BG'], ['--cert-bg', 'Cert BG'],
+        ['--cert-accent', 'Cert Accent']
+      ]
+    }
+  ];
+
+  let savedColors = Object.assign({}, DEFAULT_COLORS, JSON.parse(localStorage.getItem('psc_colors_v2') || '{}'));
+  function applyColors() {
+    for (const [k, v] of Object.entries(savedColors)) {
+      document.documentElement.style.setProperty(k, v);
+    }
+  }
+  applyColors();
+
+  function renderColorPickers() {
+    const wrap = document.getElementById('colorPickersWrap');
+    wrap.innerHTML = '';
+    COLOR_GROUPS.forEach(g => {
+      const t = document.createElement('div');
+      t.className = 'color-group-title';
+      t.textContent = g.title;
+      wrap.appendChild(t);
+      const grid = document.createElement('div');
+      grid.className = 'color-grid';
+      g.items.forEach(([key, label]) => {
+        const row = document.createElement('div');
+        row.className = 'color-row';
+        row.innerHTML = `<span>${label}</span><input type="color" value="${savedColors[key] || DEFAULT_COLORS[key]}" data-var="${key}">`;
+        row.querySelector('input').addEventListener('input', (e) => {
+          savedColors[key] = e.target.value;
+          document.documentElement.style.setProperty(key, e.target.value);
+          localStorage.setItem('psc_colors_v2', JSON.stringify(savedColors));
+        });
+        grid.appendChild(row);
+      });
+      wrap.appendChild(grid);
+    });
+  }
+  document.getElementById('colorModalBtn').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    renderColorPickers();
+    document.getElementById('colorModal').classList.add('open');
+  });
+  document.getElementById('closeColorModal').addEventListener('click', () => document.getElementById('colorModal').classList.remove('open'));
+  document.getElementById('doneColorsBtn').addEventListener('click', () => document.getElementById('colorModal').classList.remove('open'));
+  document.getElementById('resetColorsBtn').addEventListener('click', () => {
+    savedColors = Object.assign({}, DEFAULT_COLORS);
+    localStorage.removeItem('psc_colors_v2');
+    applyColors();
+    renderColorPickers();
+    toast('Colors Reset');
+  });
+
+  // ===== NAVIGATION =====
+  let activeTab = 'calc';
+  const navTabs = document.querySelectorAll('.nav-tab');
+  navTabs.forEach(tab => {
+    tab.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const target = tab.dataset.tab;
+      if (activeTab === 'vault' && target !== 'vault') {
+        lockVault(false);
+      }
+      activeTab = target;
+      navTabs.forEach(t => t.classList.toggle('active', t === tab));
+      document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === `sec-${target}`));
+    });
+  });
+
+  // ===== CALCULATOR ENGINE =====
+  let isPoweredOn = true;
+  let calcMode = 'SIM'; // SIM or SCI
+  let angleMode = 'DEG'; // DEG or RAD
+  let isShift = false;
+  let isAlpha = false;
+  let expr = '';
+  let lastAns = 0;
+  let justEvaluated = false;
+
+  const dispMain = document.getElementById('dispMain');
+  const dispExpr = document.getElementById('dispExpr');
+  const pillShift = document.getElementById('pillShift');
+  const pillAlpha = document.getElementById('pillAlpha');
+  const pillAngle = document.getElementById('pillAngle');
+  const pillAns = document.getElementById('pillAns');
+  const modeToggleBtn = document.getElementById('modeToggleBtn');
+  const angleToggleBtn = document.getElementById('angleToggleBtn');
+  const powerToggleBtn = document.getElementById('powerToggleBtn');
+  const simpleKeypad = document.getElementById('simpleKeypad');
+  const sciKeypad = document.getElementById('sciKeypad');
+
+  function updateDisplay() {
+    pillShift.classList.toggle('on', isShift);
+    pillAlpha.classList.toggle('on', isAlpha);
+    pillAngle.textContent = angleMode;
+    pillAns.textContent = `ANS: ${Number.isFinite(lastAns) ? Number(lastAns.toFixed(6)) : 0}`;
+    dispMain.textContent = expr || '0';
+  }
+
+  modeToggleBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (!isPoweredOn) return;
+    calcMode = calcMode === 'SIM' ? 'SCI' : 'SIM';
+    modeToggleBtn.textContent = calcMode;
+    simpleKeypad.style.display = calcMode === 'SIM' ? 'grid' : 'none';
+    sciKeypad.style.display = calcMode === 'SCI' ? 'grid' : 'none';
+  });
+
+  angleToggleBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (!isPoweredOn) return;
+    angleMode = angleMode === 'DEG' ? 'RAD' : 'DEG';
+    angleToggleBtn.textContent = angleMode;
+    updateDisplay();
+  });
+
+  powerToggleBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    isPoweredOn = !isPoweredOn;
+    powerToggleBtn.textContent = isPoweredOn ? 'ON' : 'OFF';
+    powerToggleBtn.classList.toggle('power-off', !isPoweredOn);
+    document.getElementById('calcDisplay').classList.toggle('powered-off', !isPoweredOn);
+    document.getElementById('keypadWrap').classList.toggle('powered-off', !isPoweredOn);
+    if (!isPoweredOn) {
+      dispExpr.textContent = '';
+      dispMain.textContent = '';
+    } else {
+      expr = '';
+      dispExpr.textContent = '';
+      updateDisplay();
+    }
+  });
+
+  function factorial(n) {
+    if (n < 0 || !Number.isInteger(n) || n > 170) return NaN;
+    let r = 1;
+    for (let i = 2; i <= n; i++) r *= i;
+    return r;
+  }
+  function nCr(n, r) {
+    if (r < 0 || r > n) return NaN;
+    return factorial(n) / (factorial(r) * factorial(n - r));
+  }
+  function nPr(n, r) {
+    if (r < 0 || r > n) return NaN;
+    return factorial(n) / factorial(n - r);
+  }
+
+  function toRad(x) { return angleMode === 'DEG' ? (x * Math.PI) / 180 : x; }
+  function fromRad(x) { return angleMode === 'DEG' ? (x * 180) / Math.PI : x; }
+
+  // Rock-solid Absolute Value |...| parser (handles nested/multiple bars & implicit multiplication)
+  function parseAbsoluteBars(s) {
+    const tokens = s.split('|');
+    if (tokens.length === 1) return s;
+    let out = tokens[0];
+    let open = false;
+    for (let i = 1; i < tokens.length; i++) {
+      const prevChar = out.slice(-1);
+      if (!open) {
+        if (/[0-9)πe!]/.test(prevChar)) out += '*';
+        out += 'Math.abs(';
+        open = true;
+      } else {
+        out += ')';
+        open = false;
+        const nextChar = tokens[i].charAt(0);
+        if (/[0-9(πe]/.test(nextChar)) out += '*';
+      }
+      out += tokens[i];
+    }
+    if (open) out += ')';
+    return out;
+  }
+
+  function evaluateExpression(raw) {
+    if (!raw) return 0;
+    let s = raw
+      .replace(/×/g, '*')
+      .replace(/÷/g, '/')
+      .replace(/−/g, '-')
+      .replace(/ANS/g, `(${lastAns})`)
+      .replace(/π/g, '(Math.PI)')
+      .replace(/\be\b/g, '(Math.E)')
+      .replace(/sin⁻¹\(/g, 'ASIN(')
+      .replace(/cos⁻¹\(/g, 'ACOS(')
+      .replace(/tan⁻¹\(/g, 'ATAN(')
+      .replace(/sinh⁻¹\(/g, 'Math.asinh(')
+      .replace(/cosh⁻¹\(/g, 'Math.acosh(')
+      .replace(/tanh⁻¹\(/g, 'Math.atanh(')
+      .replace(/sin\(/g, 'SIN(')
+      .replace(/cos\(/g, 'COS(')
+      .replace(/tan\(/g, 'TAN(')
+      .replace(/sinh\(/g, 'Math.sinh(')
+      .replace(/cosh\(/g, 'Math.cosh(')
+      .replace(/tanh\(/g, 'Math.tanh(')
+      .replace(/log\(/g, 'Math.log10(')
+      .replace(/ln\(/g, 'Math.log(')
+      .replace(/∛\(/g, 'Math.cbrt(')
+      .replace(/√\(/g, 'Math.sqrt(')
+      .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)')
+      .replace(/\^/g, '**')
+      .replace(/²/g, '**2')
+      .replace(/³/g, '**3');
+
+    s = parseAbsoluteBars(s);
+
+    // Handle postfix factorial e.g. 5!
+    s = s.replace(/(\d+(?:\.\d+)?)!/g, 'FACT($1)');
+    // Handle nCr/nPr functions
+    s = s.replace(/nCr\(/g, 'NCR(').replace(/nPr\(/g, 'NPR(');
+
+    const fn = new Function(
+      'SIN','COS','TAN','ASIN','ACOS','ATAN','FACT','NCR','NPR',
+      `"use strict"; return (${s});`
+    );
+    return fn(
+      x => Math.sin(toRad(x)),
+      x => Math.cos(toRad(x)),
+      x => Math.tan(toRad(x)),
+      x => fromRad(Math.asin(x)),
+      x => fromRad(Math.acos(x)),
+      x => fromRad(Math.atan(x)),
+      x => factorial(x),
+      (n, r) => nCr(n, r),
+      (n, r) => nPr(n, r)
+    );
+  }
+
+  function handleKey(key) {
+    if (!isPoweredOn) return;
+    if (key === 'AC') {
+      expr = '';
+      dispExpr.textContent = '';
+      isShift = false; isAlpha = false; justEvaluated = false;
+      updateDisplay();
+      return;
+    }
+    if (key === 'DEL') {
+      expr = expr.slice(0, -1);
+      justEvaluated = false;
+      updateDisplay();
+      return;
+    }
+    if (key === 'SHIFT') { isShift = !isShift; updateDisplay(); return; }
+    if (key === 'ALPHA') { isAlpha = !isAlpha; updateDisplay(); return; }
+    if (key === 'MODE') {
+      angleMode = angleMode === 'DEG' ? 'RAD' : 'DEG';
+      angleToggleBtn.textContent = angleMode;
+      updateDisplay();
+      return;
+    }
+    if (key === '=') {
+      try {
+        const res = evaluateExpression(expr);
+        if (!Number.isFinite(res)) throw new Error('Math Error');
+        dispExpr.textContent = expr + ' =';
+        lastAns = res;
+        expr = Number(res.toFixed(10)).toString();
+        justEvaluated = true;
+      } catch (err) {
+        dispExpr.textContent = expr;
+        expr = '';
+        dispMain.textContent = 'Error';
+        justEvaluated = true;
+        return;
+      }
+      isShift = false;
+      updateDisplay();
+      return;
+    }
+
+    const isOp = ['+', '-', '×', '÷', '%', '^'].includes(key);
+    if (justEvaluated) {
+      if (isOp) {
+        expr = 'ANS' + key;
+      } else {
+        expr = '';
+      }
+      justEvaluated = false;
+    }
+
+    if (key === 'sin') expr += isShift ? 'sin⁻¹(' : 'sin(';
+    else if (key === 'cos') expr += isShift ? 'cos⁻¹(' : 'cos(';
+    else if (key === 'tan') expr += isShift ? 'tan⁻¹(' : 'tan(';
+    else if (key === 'sinh') expr += isShift ? 'sinh⁻¹(' : 'sinh(';
+    else if (key === 'cosh') expr += isShift ? 'cosh⁻¹(' : 'cosh(';
+    else if (key === 'tanh') expr += isShift ? 'tanh⁻¹(' : 'tanh(';
+    else if (key === 'log') expr += isShift ? '10^(' : 'log(';
+    else if (key === 'ln') expr += isShift ? 'e^(' : 'ln(';
+    else if (key === 'sqrt') expr += isShift ? '∛(' : '√(';
+    else if (key === 'sq') expr += isShift ? '³' : '²';
+    else if (key === 'pow') expr += isShift ? '^(1/' : '^';
+    else if (key === 'inv') expr += isShift ? '!' : '^(-1)';
+    else if (key === 'nCr') expr += isShift ? 'nPr(' : 'nCr(';
+    else if (key === 'Exp') expr += '*10^';
+    else if (key === 'Rand') expr += Math.random().toFixed(4);
+    else expr += key;
+
+    isShift = false;
+    updateDisplay();
+  }
+
+  document.querySelectorAll('#simpleKeypad .k-btn, #sciKeypad .k-btn').forEach(btn => {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handleKey(btn.dataset.key);
+    });
+  });
+
+  // ===== STATS SOLVER =====
+  let statsStepMode = false;
+  document.getElementById('statsOnlyBtn').addEventListener('click', (e) => {
+    statsStepMode = false;
+    e.target.classList.add('active-mode');
+    document.getElementById('statsStepBtn').classList.remove('active-mode');
+  });
+  document.getElementById('statsStepBtn').addEventListener('click', (e) => {
+    statsStepMode = true;
+    e.target.classList.add('active-mode');
+    document.getElementById('statsOnlyBtn').classList.remove('active-mode');
+  });
+  document.getElementById('statsSolveBtn').addEventListener('click', () => {
+    const nums = document.getElementById('statsInput').value
+      .split(/[\s,]+/).map(Number).filter(n => Number.isFinite(n));
+    if (nums.length === 0) {
+      document.getElementById('statsOutput').innerHTML = '<div class="card">Enter valid numbers.</div>';
+      return;
+    }
+    nums.sort((a, b) => a - b);
+    const n = nums.length;
+    const sum = nums.reduce((a, b) => a + b, 0);
+    const mean = sum / n;
+    const median = n % 2 ? nums[(n - 1) / 2] : (nums[n / 2 - 1] + nums[n / 2]) / 2;
+    const freq = {};
+    nums.forEach(x => { freq[x] = (freq[x] || 0) + 1; });
+    const maxF = Math.max(...Object.values(freq));
+    const modes = Object.keys(freq).filter(k => freq[k] === maxF);
+    const min = nums[0], max = nums[n - 1], range = max - min;
+    const lower = nums.slice(0, Math.floor(n / 2));
+    const upper = nums.slice(Math.ceil(n / 2));
+    const medArr = arr => arr.length === 0 ? nums[0] : (arr.length % 2 ? arr[(arr.length - 1) / 2] : (arr[arr.length / 2 - 1] + arr[arr.length / 2]) / 2);
+    const q1 = medArr(lower), q3 = medArr(upper), qd = (q3 - q1) / 2;
+    const variance = nums.reduce((a, b) => a + (b - mean) ** 2, 0) / n;
+    const sd = Math.sqrt(variance);
+
+    let html = `<div class="stats-grid">
+      <div class="stat-item"><strong>Count (n)</strong>${n}</div>
+      <div class="stat-item"><strong>Sum (Σx)</strong>${sum.toFixed(2)}</div>
+      <div class="stat-item"><strong>Mean (x̄)</strong>${mean.toFixed(4)}</div>
+      <div class="stat-item"><strong>Median</strong>${median}</div>
+      <div class="stat-item"><strong>Mode</strong>${modes.join(', ')}</div>
+      <div class="stat-item"><strong>Range</strong>${range}</div>
+      <div class="stat-item"><strong>Min / Max</strong>${min} / ${max}</div>
+      <div class="stat-item"><strong>Q1 / Q3</strong>${q1} / ${q3}</div>
+      <div class="stat-item"><strong>Quartile Dev (QD)</strong>${qd.toFixed(4)}</div>
+      <div class="stat-item"><strong>Variance (σ²)</strong>${variance.toFixed(4)}</div>
+      <div class="stat-item"><strong>Std Dev (σ)</strong>${sd.toFixed(4)}</div>
+    </div>`;
+    if (statsStepMode) {
+      html += `<div class="steps-box">1. Sort Data: ${nums.join(', ')}\n2. Mean = Σx / n = ${sum.toFixed(2)} / ${n} = ${mean.toFixed(4)}\n3. Range = Max - Min = ${max} - ${min} = ${range}\n4. QD = (Q3 - Q1) / 2 = (${q3} - ${q1}) / 2 = ${qd.toFixed(4)}\n5. Variance = Σ(x - x̄)² / n = ${variance.toFixed(4)}\n6. SD = √${variance.toFixed(4)} = ${sd.toFixed(4)}</div>`;
+    }
+    document.getElementById('statsOutput').innerHTML = html;
+  });
+
+  // ===== EQUATIONS SOLVER (25 EQUATIONS) =====
+  const EQUATIONS = [
+    { id: 1, name: 'Linear: ax+b=0', fields: ['a','b'], solve: v => ({ ans: `x = ${(-v.b/v.a).toFixed(4)}`, steps: `1. ${v.a}x = ${-v.b}\n2. x = ${(-v.b/v.a).toFixed(4)}` }) },
+    { id: 2, name: 'Quadratic: ax²+bx+c=0', fields: ['a','b','c'], solve: v => {
+      const D = v.b*v.b - 4*v.a*v.c;
+      if (D < 0) return { ans: `Complex: ${(-v.b/(2*v.a)).toFixed(3)} ± ${(Math.sqrt(-D)/(2*v.a)).toFixed(3)}i`, steps: `1. D = b²-4ac = ${D}\n2. Roots are complex.` };
+      const r1 = (-v.b + Math.sqrt(D))/(2*v.a), r2 = (-v.b - Math.sqrt(D))/(2*v.a);
+      return { ans: `x₁=${r1.toFixed(4)}, x₂=${r2.toFixed(4)}`, steps: `1. D = ${D}\n2. x = (-b ± √D)/2a` };
+    }},
+    { id: 3, name: 'Pythagoras: c=√(a²+b²)', fields: ['a','b'], solve: v => ({ ans: `c = ${Math.hypot(v.a,v.b).toFixed(4)}`, steps: `1. c² = ${v.a}² + ${v.b}²\n2. c = ${Math.hypot(v.a,v.b).toFixed(4)}` }) },
+    { id: 4, name: 'Percentage: (part/total)×100', fields: ['part','total'], solve: v => ({ ans: `${((v.part/v.total)*100).toFixed(2)}%`, steps: `1. (${v.part}/${v.total})×100` }) },
+    { id: 5, name: 'Simple Interest: (P×R×T)/100', fields: ['P','R','T'], solve: v => ({ ans: `SI = ${((v.P*v.R*v.T)/100).toFixed(2)}`, steps: `1. (${v.P}×${v.R}×${v.T})/100` }) },
+    { id: 6, name: 'Arithmetic Term: a+(n-1)d', fields: ['a','n','d'], solve: v => ({ ans: `Tₙ = ${v.a+(v.n-1)*v.d}`, steps: `1. ${v.a}+(${v.n}-1)×${v.d}` }) },
+    { id: 7, name: 'AP Sum: (n/2)(2a+(n-1)d)', fields: ['a','n','d'], solve: v => ({ ans: `Sₙ = ${(v.n/2)*(2*v.a+(v.n-1)*v.d)}`, steps: `1. (${v.n}/2)×(2·${v.a}+(${v.n}-1)·${v.d})` }) },
+    { id: 8, name: 'GP Term: a·r^(n-1)', fields: ['a','r','n'], solve: v => ({ ans: `Tₙ = ${(v.a*Math.pow(v.r,v.n-1)).toFixed(4)}`, steps: `1. ${v.a}×${v.r}^${v.n-1}` }) },
+    { id: 9, name: 'Distance 2D', fields: ['x1','y1','x2','y2'], solve: v => ({ ans: `d = ${Math.hypot(v.x2-v.x1,v.y2-v.y1).toFixed(4)}`, steps: `1. √((Δx)²+(Δy)²)` }) },
+    { id: 10, name: 'Slope m=(y2-y1)/(x2-x1)', fields: ['x1','y1','x2','y2'], solve: v => ({ ans: `m = ${((v.y2-v.y1)/(v.x2-v.x1)).toFixed(4)}`, steps: `1. (${v.y2}-${v.y1})/(${v.x2}-${v.x1})` }) },
+    { id: 11, name: 'Circle Area: πr²', fields: ['r'], solve: v => ({ ans: `A = ${(Math.PI*v.r*v.r).toFixed(4)}`, steps: `1. π×${v.r}²` }) },
+    { id: 12, name: 'Triangle Area: ½bh', fields: ['b','h'], solve: v => ({ ans: `A = ${(0.5*v.b*v.h).toFixed(4)}`, steps: `1. 0.5×${v.b}×${v.h}` }) },
+    { id: 13, name: 'Sphere Volume: 4/3πr³', fields: ['r'], solve: v => ({ ans: `V = ${((4/3)*Math.PI*v.r**3).toFixed(4)}`, steps: `1. (4/3)π(${v.r})³` }) },
+    { id: 14, name: 'Cylinder Vol: πr²h', fields: ['r','h'], solve: v => ({ ans: `V = ${(Math.PI*v.r*v.r*v.h).toFixed(4)}`, steps: `1. π×${v.r}²×${v.h}` }) },
+    { id: 15, name: 'Ohm Law: V = I×R', fields: ['I','R'], solve: v => ({ ans: `V = ${(v.I*v.R).toFixed(4)} V`, steps: `1. ${v.I}×${v.R}` }) },
+    { id: 16, name: 'Force: F = m×a', fields: ['m','a'], solve: v => ({ ans: `F = ${(v.m*v.a).toFixed(4)} N`, steps: `1. ${v.m}×${v.a}` }) },
+    { id: 17, name: 'Kinetic Energy: ½mv²', fields: ['m','v'], solve: v => ({ ans: `KE = ${(0.5*v.m*v.v*v.v).toFixed(4)} J`, steps: `1. 0.5×${v.m}×${v.v}²` }) },
+    { id: 18, name: 'Potential Energy: mgh', fields: ['m','g','h'], solve: v => ({ ans: `PE = ${(v.m*v.g*v.h).toFixed(4)} J`, steps: `1. ${v.m}×${v.g}×${v.h}` }) },
+    { id: 19, name: '1st Motion: v = u + at', fields: ['u','a','t'], solve: v => ({ ans: `v = ${(v.u+v.a*v.t).toFixed(4)}`, steps: `1. ${v.u}+(${v.a}×${v.t})` }) },
+    { id: 20, name: '2nd Motion: s = ut+½at²', fields: ['u','a','t'], solve: v => ({ ans: `s = ${(v.u*v.t+0.5*v.a*v.t*v.t).toFixed(4)}`, steps: `1. u·t + 0.5·a·t²` }) },
+    { id: 21, name: 'Density: ρ = m/V', fields: ['m','V'], solve: v => ({ ans: `ρ = ${(v.m/v.V).toFixed(4)}`, steps: `1. ${v.m}/${v.V}` }) },
+    { id: 22, name: 'Compound Interest', fields: ['P','r','n','t'], solve: v => ({ ans: `A = ${(v.P*Math.pow(1+(v.r/(100*v.n)),v.n*v.t)).toFixed(2)}`, steps: `1. P(1+r/n)^(nt)` }) },
+    { id: 23, name: 'Binomial: (a+b)²', fields: ['a','b'], solve: v => ({ ans: `${(v.a+v.b)**2}`, steps: `1. a²+2ab+b² = ${v.a**2}+${2*v.a*v.b}+${v.b**2}` }) },
+    { id: 24, name: 'Z-Score: (x-μ)/σ', fields: ['x','mu','sigma'], solve: v => ({ ans: `z = ${((v.x-v.mu)/v.sigma).toFixed(4)}`, steps: `1. (${v.x}-${v.mu})/${v.sigma}` }) },
+    { id: 25, name: 'Quadratic Vertex x=-b/2a', fields: ['a','b'], solve: v => ({ ans: `x = ${(-v.b/(2*v.a)).toFixed(4)}`, steps: `1. -(${v.b})/(2×${v.a})` }) }
+  ];
+
+  let activeEq = EQUATIONS[0];
+  let eqStepMode = false;
+  const eqGrid = document.getElementById('eqGrid');
+  EQUATIONS.forEach(eq => {
+    const btn = document.createElement('button');
+    btn.className = 'eq-tile' + (eq.id === 1 ? ' active' : '');
+    btn.innerHTML = `<span class="eq-id">Eq ${eq.id}</span>${eq.name}`;
+    btn.addEventListener('click', () => {
+      activeEq = eq;
+      document.querySelectorAll('.eq-tile').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderEqInputs();
+    });
+    eqGrid.appendChild(btn);
+  });
+
+  function renderEqInputs() {
+    document.getElementById('eqTitle').textContent = `Eq ${activeEq.id}: ${activeEq.name}`;
+    const wrap = document.getElementById('eqInputs');
+    wrap.innerHTML = '';
+    activeEq.fields.forEach(f => {
+      const div = document.createElement('div');
+      div.innerHTML = `<label>${f.toUpperCase()}</label><input type="number" step="any" data-field="${f}" value="1" />`;
+      wrap.appendChild(div);
+    });
+    document.getElementById('eqOutput').innerHTML = '';
+  }
+  renderEqInputs();
+  document.getElementById('eqOnlyBtn').addEventListener('click', (e) => { eqStepMode = false; e.target.classList.add('active-mode'); document.getElementById('eqStepBtn').classList.remove('active-mode'); });
+  document.getElementById('eqStepBtn').addEventListener('click', (e) => { eqStepMode = true; e.target.classList.add('active-mode'); document.getElementById('eqOnlyBtn').classList.remove('active-mode'); });
+  document.getElementById('eqSolveBtn').addEventListener('click', () => {
+    const vals = {};
+    document.querySelectorAll('#eqInputs input').forEach(inp => { vals[inp.dataset.field] = parseFloat(inp.value) || 0; });
+    const out = activeEq.solve(vals);
+    document.getElementById('eqOutput').innerHTML = `<div class="steps-box"><strong>RESULT: ${out.ans}</strong>${eqStepMode ? '\n\n' + out.steps : ''}</div>`;
+  });
+
+  // ===== MATRIX SOLVER =====
+  let matSize = 2;
+  let matOp = 'A+B';
+  let matStepMode = false;
+
+  function buildMatInputs() {
+    const aG = document.getElementById('matAGrid');
+    const bG = document.getElementById('matBGrid');
+    aG.className = `mat-grid-${matSize}`;
+    bG.className = `mat-grid-${matSize}`;
+    aG.innerHTML = ''; bG.innerHTML = '';
+    for (let i = 0; i < matSize * matSize; i++) {
+      const ia = document.createElement('input'); ia.type = 'number'; ia.step = 'any';
+      ia.value = (Math.floor(i/matSize) === i%matSize) ? 1 : 0;
+      aG.appendChild(ia);
+      const ib = document.createElement('input'); ib.type = 'number'; ib.step = 'any';
+      ib.value = (Math.floor(i/matSize) === i%matSize) ? 1 : 0;
+      bG.appendChild(ib);
+    }
+    document.getElementById('matBBox').style.display = ['|A|','A-1','AT','Amod'].includes(matOp) ? 'none' : 'block';
+  }
+  buildMatInputs();
+
+  document.getElementById('mat2Btn').addEventListener('click', (e) => { matSize = 2; e.target.classList.add('active-mode'); document.getElementById('mat3Btn').classList.remove('active-mode'); buildMatInputs(); });
+  document.getElementById('mat3Btn').addEventListener('click', (e) => { matSize = 3; e.target.classList.add('active-mode'); document.getElementById('mat2Btn').classList.remove('active-mode'); buildMatInputs(); });
+  document.querySelectorAll('#matOpsRow button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      matOp = btn.dataset.op;
+      document.querySelectorAll('#matOpsRow button').forEach(b => b.classList.toggle('active-mode', b === btn));
+      document.getElementById('matBBox').style.display = ['|A|','A-1','AT','Amod'].includes(matOp) ? 'none' : 'block';
+    });
+  });
+  document.getElementById('matOnlyBtn').addEventListener('click', (e) => { matStepMode = false; e.target.classList.add('active-mode'); document.getElementById('matStepBtn').classList.remove('active-mode'); });
+  document.getElementById('matStepBtn').addEventListener('click', (e) => { matStepMode = true; e.target.classList.add('active-mode'); document.getElementById('matOnlyBtn').classList.remove('active-mode'); });
+
+  function readMat(id) {
+    const els = [...document.querySelectorAll(`#${id} input`)].map(i => parseFloat(i.value) || 0);
+    const m = [];
+    for (let r = 0; r < matSize; r++) m.push(els.slice(r*matSize, (r+1)*matSize));
+    return m;
+  }
+  function detMat(m) {
+    if (m.length === 2) return m[0][0]*m[1][1] - m[0][1]*m[1][0];
+    return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1]) - m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0]) + m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  }
+  function invMat(m) {
+    const d = detMat(m);
+    if (Math.abs(d) < 1e-12) return null;
+    if (m.length === 2) return [[m[1][1]/d, -m[0][1]/d],[-m[1][0]/d, m[0][0]/d]];
+    const cof = [];
+    for (let r = 0; r < 3; r++) {
+      cof[r] = [];
+      for (let c = 0; c < 3; c++) {
+        const sub = m.filter((_, ri) => ri !== r).map(row => row.filter((_, ci) => ci !== c));
+        cof[r][c] = (((r+c)%2===0)?1:-1) * (sub[0][0]*sub[1][1] - sub[0][1]*sub[1][0]);
+      }
+    }
+    return cof[0].map((_, c) => cof.map(row => row[c] / d));
+  }
+  function fmtMat(m) {
+    return m.map(r => '[ ' + r.map(x => Number(x.toFixed(3))).join('   ') + ' ]').join('\n');
+  }
+
+  document.getElementById('matSolveBtn').addEventListener('click', () => {
+    const A = readMat('matAGrid'), B = readMat('matBGrid');
+    let res = '', step = '';
+    if (matOp === 'A+B') {
+      const C = A.map((r,i) => r.map((v,j) => v + B[i][j]));
+      res = fmtMat(C); step = 'Added corresponding entries Aᵢⱼ + Bᵢⱼ.';
+    } else if (matOp === 'A-B') {
+      const C = A.map((r,i) => r.map((v,j) => v - B[i][j]));
+      res = fmtMat(C); step = 'Subtracted corresponding entries Aᵢⱼ - Bᵢⱼ.';
+    } else if (matOp === 'AxB') {
+      const C = A.map((r,i) => B[0].map((_,j) => r.reduce((s,_,k) => s + A[i][k]*B[k][j], 0)));
+      res = fmtMat(C); step = 'Computed dot product of rows of A with columns of B.';
+    } else if (matOp === 'A÷B') {
+      const Bi = invMat(B);
+      if (!Bi) { res = 'Matrix B is singular (det = 0)'; }
+      else {
+        const C = A.map((r,i) => Bi[0].map((_,j) => r.reduce((s,_,k) => s + A[i][k]*Bi[k][j], 0)));
+        res = fmtMat(C); step = 'Computed A × B⁻¹.';
+      }
+    } else if (matOp === '|A|' || matOp === 'Amod') {
+      const d = detMat(A);
+      res = `|A| = ${Number(d.toFixed(4))}`; step = matSize === 2 ? `(${A[0][0]}·${A[1][1]}) - (${A[0][1]}·${A[1][0]}) = ${d}` : 'Expanded determinant along row 1.';
+    } else if (matOp === 'A-1') {
+      const Ai = invMat(A);
+      res = Ai ? fmtMat(Ai) : 'Matrix A is singular (no inverse).';
+      step = Ai ? `Divided adjugate(A) by det(A) = ${detMat(A)}.` : '';
+    } else if (matOp === 'AT') {
+      const T = A[0].map((_, c) => A.map(row => row[c]));
+      res = fmtMat(T); step = 'Swapped rows and columns of Matrix A.';
+    }
+    document.getElementById('matOutput').innerHTML = `<div class="steps-box">${res}${matStepMode && step ? '\n\n' + step : ''}</div>`;
+  });
+
+  // ===== FORMULAS (190 unique formulas across Matric, 1st Year, 2nd Year, BSc) =====
+  const FORMULAS = {
+    math: {
+      'Matric (18)': [
+        ['Quadratic Formula','x = (-b ± √(b² - 4ac)) / 2a'],['Discriminant','D = b² - 4ac'],
+        ['Square of Sum','(a + b)² = a² + 2ab + b²'],['Square of Diff','(a - b)² = a² - 2ab + b²'],
+        ['Diff of Squares','a² - b² = (a - b)(a + b)'],['Cube of Sum','(a + b)³ = a³ + 3a²b + 3ab² + b³'],
+        ['Cube of Diff','(a - b)³ = a³ - 3a²b + 3ab² - b³'],['Sum of Cubes','a³ + b³ = (a + b)(a² - ab + b²)'],
+        ['Diff of Cubes','a³ - b³ = (a - b)(a² + ab + b²)'],['Pythagorean Theorem','c² = a² + b²'],
+        ['Area of Circle','A = πr²'],['Circumference','C = 2πr'],
+        ['Area of Triangle','A = ½bh'],['Area of Trapezium','A = ½(a + b)h'],
+        ['Volume of Cylinder','V = πr²h'],['Volume of Cone','V = ⅓πr²h'],
+        ['Volume of Sphere','V = 4/3πr³'],['Simple Interest','SI = (P×R×T)/100']
+      ],
+      '1st Year (18)': [
+        ['Fundamental Identity','sin²θ + cos²θ = 1'],['Sec-Tan Identity','1 + tan²θ = sec²θ'],
+        ['Csc-Cot Identity','1 + cot²θ = csc²θ'],['sin(α+β)','sinα·cosβ + cosα·sinβ'],
+        ['cos(α+β)','cosα·cosβ - sinα·sinβ'],['tan(α+β)','(tanα + tanβ)/(1 - tanα·tanβ)'],
+        ['Double Angle sin','sin2θ = 2sinθ·cosθ'],['Double Angle cos','cos2θ = cos²θ - sin²θ'],
+        ['Law of Sines','a/sinA = b/sinB = c/sinC'],['Law of Cosines','c² = a² + b² - 2ab·cosC'],
+        ['AP nth Term','aₙ = a₁ + (n - 1)d'],['AP Sum','Sₙ = (n/2)[2a₁ + (n - 1)d]'],
+        ['GP nth Term','aₙ = a₁·rⁿ⁻¹'],['GP Sum (r≠1)','Sₙ = a₁(rⁿ - 1)/(r - 1)'],
+        ['Infinite GP Sum','S∞ = a₁/(1 - r), |r|<1'],['Permutation','nPr = n! / (n - r)!'],
+        ['Combination','nCr = n! / [r!(n - r)!]'],['Arc Length','s = rθ']
+      ],
+      '2nd Year (18)': [
+        ['Distance Formula','d = √((x₂-x₁)² + (y₂-y₁)²)'],['Midpoint Formula','M = ((x₁+x₂)/2, (y₁+y₂)/2)'],
+        ['Slope of Line','m = (y₂ - y₁)/(x₂ - x₁)'],['Point-Slope Form','y - y₁ = m(x - x₁)'],
+        ['Slope-Intercept','y = mx + c'],['Circle Standard','(x - h)² + (y - k)² = r²'],
+        ['Power Rule Deriv','d/dx(xⁿ) = n·xⁿ⁻¹'],['Product Rule','(uv)\' = u\'v + uv\''],
+        ['Quotient Rule','(u/v)\' = (u\'v - uv\')/v²'],['Chain Rule','dy/dx = (dy/du)(du/dx)'],
+        ['d/dx(sin x)','cos x'],['d/dx(cos x)','-sin x'],
+        ['d/dx(tan x)','sec²x'],['d/dx(eˣ)','eˣ'],
+        ['d/dx(ln x)','1/x'],['Power Rule Integral','∫xⁿdx = xⁿ⁺¹/(n+1) + C'],
+        ['∫eˣ dx','eˣ + C'],['∫1/x dx','ln|x| + C']
+      ],
+      'BSc (18)': [
+        ['Euler Identity','e^(iπ) + 1 = 0'],['De Moivre Theorem','(cosθ + i·sinθ)ⁿ = cos(nθ) + i·sin(nθ)'],
+        ['Taylor Series','f(x) = Σ f⁽ⁿ⁾(a)(x-a)ⁿ / n!'],['Maclaurin eˣ','eˣ = 1 + x + x²/2! + x³/3! + ...'],
+        ['Integration by Parts','∫u dv = uv - ∫v du'],['Gamma Function','Γ(n) = (n - 1)!'],
+        ['Cauchy-Riemann','uₓ = vᵧ, uᵧ = -vₓ'],['Eigenvalue Eq','det(A - λI) = 0'],
+        ['Dot Product','a·b = |a||b|cosθ'],['Cross Product','|a×b| = |a||b|sinθ'],
+        ['Gradient','∇f = (∂f/∂x)i + (∂f/∂y)j + (∂f/∂z)k'],['Divergence','∇·F = ∂P/∂x + ∂Q/∂y + ∂R/∂z'],
+        ['Laplace of 1','L{1} = 1/s'],['Laplace of tⁿ','L{tⁿ} = n! / sⁿ⁺¹'],
+        ['Laplace of e^(at)','L{e^(at)} = 1/(s - a)'],['Green Theorem','∮(Pdx+Qdy) = ∬(∂Q/∂x-∂P/∂y)dA'],
+        ['Stirling Approx','n! ≈ √(2πn)(n/e)ⁿ'],['Leibniz Rule','(uv)⁽ⁿ⁾ = Σ nCk·u⁽ⁿ⁻ᵏ⁾v⁽ᵏ⁾']
+      ]
+    },
+    physics: {
+      'Matric (13)': [
+        ['Speed','v = s / t'],['Acceleration','a = (v - u) / t'],
+        ['1st Eq Motion','v = u + at'],['2nd Eq Motion','s = ut + ½at²'],
+        ['3rd Eq Motion','2as = v² - u²'],['Newton 2nd Law','F = ma'],
+        ['Momentum','p = mv'],['Weight','W = mg'],
+        ['Density','ρ = m / V'],['Pressure','P = F / A'],
+        ['Work Done','W = Fs·cosθ'],['Ohm Law','V = IR'],['Electric Power','P = VI']
+      ],
+      '1st Year (13)': [
+        ['Torque','τ = r × F = rF·sinθ'],['Centripetal Force','Fc = mv² / r'],
+        ['Centripetal Acc','ac = v² / r'],['Kinetic Energy','KE = ½mv²'],
+        ['Potential Energy','PE = mgh'],['Gravitation Law','F = G·m₁m₂ / r²'],
+        ['Escape Velocity','ve = √(2GM / R)'],['SHM Period (Spring)','T = 2π√(m / k)'],
+        ['Simple Pendulum','T = 2π√(L / g)'],['Wave Speed','v = fλ'],
+        ['Doppler Effect','f\' = f(v ± vo)/(v ∓ vs)'],['Bernoulli Eq','P + ½ρv² + ρgh = const'],
+        ['Ideal Gas Law','PV = nRT']
+      ],
+      '2nd Year (13)': [
+        ['Coulomb Law','F = k·q₁q₂ / r²'],['Electric Field','E = F / q'],
+        ['Capacitance','C = Q / V'],['Parallel Plate Cap','C = ε₀A / d'],
+        ['Energy in Capacitor','U = ½CV²'],['Magnetic Force','F = q(v × B)'],
+        ['Lorentz Force','F = qE + q(v × B)'],['Faraday Law','ε = -N(dΦ/dt)'],
+        ['Inductor Energy','U = ½LI²'],['Transformer Ratio','Vs/Vp = Ns/Np'],
+        ['Photon Energy','E = hf = hc/λ'],['de Broglie Wave','λ = h / p'],
+        ['Einstein Mass-Energy','E = mc²']
+      ],
+      'BSc (13)': [
+        ['Gauss Law (E)','∮E·dA = Qenc / ε₀'],['Ampere Law','∮B·dl = μ₀Ienc'],
+        ['Maxwell Displacement','Id = ε₀(dΦE/dt)'],['Poynting Vector','S = (1/μ₀)(E × B)'],
+        ['Schrodinger Eq','iℏ ∂ψ/∂t = Ĥψ'],['Heisenberg Uncert','Δx·Δp ≥ ℏ/2'],
+        ['Lorentz Factor','γ = 1 / √(1 - v²/c²)'],['Time Dilation','t = γt₀'],
+        ['Length Contraction','L = L₀ / γ'],['Stefan-Boltzmann','P = σAT⁴'],
+        ['Wien Displacement','λmax·T = b'],['Carnot Efficiency','η = 1 - Tc/Th'],
+        ['Entropy Change','ΔS = ∫dQrev / T']
+      ]
+    },
+    stats: {
+      'Matric (11)': [
+        ['Arithmetic Mean','x̄ = Σx / n'],['Range','R = Xmax - Xmin'],
+        ['Midrange','(Xmax + Xmin) / 2'],['Relative Freq','rf = f / Σf'],
+        ['Class Mark','x = (L + U) / 2'],['Harmonic Mean','HM = n / Σ(1/x)'],
+        ['Geometric Mean','GM = (x₁·x₂·...·xₙ)^(1/n)'],['Weighted Mean','x̄w = Σ(wx) / Σw'],
+        ['Mean Deviation','MD = Σ|x - x̄| / n'],['Pop Variance','σ² = Σ(x - μ)² / N'],
+        ['Std Deviation','σ = √σ²']
+      ],
+      '1st Year (11)': [
+        ['Sample Variance','s² = Σ(x - x̄)² / (n - 1)'],['Coeff of Variation','CV = (σ / x̄) × 100%'],
+        ['Quartile Deviation','QD = (Q₃ - Q₁) / 2'],['IQR','IQR = Q₃ - Q₁'],
+        ['Bowley Skewness','Sk = (Q₃ + Q₁ - 2Q₂)/(Q₃ - Q₁)'],['Pearson Coeff','r = Σ(x-x̄)(y-ȳ)/√[Σ(x-x̄)²Σ(y-ȳ)²]'],
+        ['Spearman Rank','ρ = 1 - 6Σd² / [n(n² - 1)]'],['Regression Slope','b = Cov(X,Y) / Var(X)'],
+        ['Laspeyres Index','L = (Σp₁q₀ / Σp₀q₀) × 100'],['Paasche Index','P = (Σp₁q₁ / Σp₀q₁) × 100'],
+        ['Fisher Index','F = √(L × P)']
+      ],
+      '2nd Year (10)': [
+        ['Addition Rule','P(A∪B) = P(A) + P(B) - P(A∩B)'],['Conditional Prob','P(A|B) = P(A∩B) / P(B)'],
+        ['Bayes Theorem','P(A|B) = P(B|A)P(A) / P(B)'],['Expected Value','E(X) = Σ x·P(x)'],
+        ['Variance Var(X)','E(X²) - [E(X)]²'],['Binomial PMF','P(X=k) = nCk·pᵏ(1-p)ⁿ⁻ᵏ'],
+        ['Binomial Mean','μ = np'],['Binomial Var','σ² = npq'],
+        ['Poisson PMF','P(X=k) = (λᵏ·e⁻λ) / k!'],['Z-Score','z = (x - μ) / σ']
+      ],
+      'BSc (10)': [
+        ['Std Error Mean','SE = σ / √n'],['Confidence Interval','x̄ ± z(α/2)·(σ/√n)'],
+        ['t-Statistic','t = (x̄ - μ₀) / (s/√n)'],['Chi-Square Test','χ² = Σ(O - E)² / E'],
+        ['F-Ratio','F = s₁² / s₂²'],['Covariance','Cov(X,Y) = E(XY) - E(X)E(Y)'],
+        ['Normal PDF','f(x) = (1/(σ√2π))e^(-(x-μ)²/2σ²)'],['Exponential PDF','f(x) = λe^(-λx)'],
+        ['Chebyshev Ineq','P(|X-μ|≥kσ) ≤ 1/k²'],['MGF Definition','Mx(t) = E(e^(tX))']
+      ]
+    },
+    computer: {
+      'Matric (6)': [
+        ['Byte Conversion','1 Byte = 8 Bits'],['Kilobyte (KB)','1 KB = 1024 Bytes'],
+        ['Megabyte (MB)','1 MB = 1024 KB'],['Gigabyte (GB)','1 GB = 1024 MB'],
+        ['Terabyte (TB)','1 TB = 1024 GB'],['De Morgan 1','(A + B)\' = A\' · B\'']
+      ],
+      '1st Year (6)': [
+        ['De Morgan 2','(A · B)\' = A\' + B\''],['IPv4 Address Size','32 bits (4 Bytes)'],
+        ['IPv6 Address Size','128 bits (16 Bytes)'],['Bandwidth Delay','BDP = Bandwidth × RTT'],
+        ['Transmission Time','T = Message Size / Bandwidth'],['Nyquist Bit Rate','C = 2B·log₂(L)']
+      ],
+      '2nd Year (6)': [
+        ['Shannon Capacity','C = B·log₂(1 + SNR)'],['Binary Search','O(log n)'],
+        ['Linear Search','O(n)'],['Bubble Sort Worst','O(n²)'],
+        ['Merge Sort','O(n log n)'],['Array Address','Loc = Base + i × Size']
+      ],
+      'BSc (6)': [
+        ['Amdahl Law','S = 1 / ((1 - p) + p/n)'],['Little Law','L = λW'],
+        ['M/M/1 Utilization','ρ = λ / μ'],['RSA Modulus','n = p × q'],
+        ['Euler Totient','φ(n) = (p - 1)(q - 1)'],['Full Adder Sum','S = A ⊕ B ⊕ Cin']
+      ]
+    }
+  };
+
+  const TRIG_COMMON = [
+    [0,'0','1','0','∞','1','∞'],
+    [30,'1/2','√3/2','1/√3','2','2/√3','√3'],
+    [45,'1/√2','1/√2','1','√2','√2','1'],
+    [60,'√3/2','1/2','√3','2/√3','2','1/√3'],
+    [90,'1','0','∞','1','∞','0'],
+    [120,'√3/2','-1/2','-√3','2/√3','-2','-1/√3'],
+    [135,'1/√2','-1/√2','-1','√2','-√2','-1'],
+    [150,'1/2','-√3/2','-1/√3','2','-2/√3','-√3'],
+    [180,'0','-1','0','∞','-1','∞'],
+    [210,'-1/2','-√3/2','1/√3','-2','-2/√3','√3'],
+    [225,'-1/√2','-1/√2','1','-√2','-√2','1'],
+    [240,'-√3/2','-1/2','√3','-2/√3','-2','1/√3'],
+    [270,'-1','0','∞','-1','∞','0'],
+    [300,'-√3/2','1/2','-√3','-2/√3','2','-1/√3'],
+    [315,'-1/√2','1/√2','-1','-√2','√2','-1'],
+    [330,'-1/2','√3/2','-1/√3','-2','2/√3','-√3'],
+    [360,'0','1','0','∞','1','∞']
+  ];
+
+  function renderFormulas(cat) {
+    const fc = document.getElementById('formContent');
+    if (cat === 'trig') {
+      fc.innerHTML = `<div class="table-wrap"><table class="trig-table">
+        <thead><tr><th>Deg</th><th>sin</th><th>cos</th><th>tan</th><th>csc</th><th>sec</th><th>cot</th></tr></thead>
+        <tbody>${TRIG_COMMON.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>`;
+      return;
+    }
+    const groups = FORMULAS[cat];
+    fc.innerHTML = '';
+    Object.entries(groups).forEach(([heading, items]) => {
+      const box = document.createElement('div');
+      box.className = 'acc-item';
+      const head = document.createElement('button');
+      head.className = 'acc-head';
+      head.innerHTML = `<span>${heading}</span><span>▼</span>`;
+      const body = document.createElement('div');
+      body.className = 'acc-body';
+      body.innerHTML = items.map(([n, ex]) => `<div class="formula-row"><div class="formula-name">${n}</div><div class="formula-expr">${ex}</div></div>`).join('');
+      head.addEventListener('click', () => { body.classList.toggle('open'); });
+      box.appendChild(head);
+      box.appendChild(body);
+      fc.appendChild(box);
+    });
+  }
+  renderFormulas('math');
+  document.querySelectorAll('#formTabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#formTabs button').forEach(b => b.classList.toggle('active-mode', b === btn));
+      renderFormulas(btn.dataset.cat);
+    });
+  });
+
+  // ===== PRIVATE VAULT =====
+  let vaultPin = localStorage.getItem('psc_vault_pin') || '1234';
+  let enteredVaultPin = '';
+  let vaultUnlocked = false;
+  let vaultDuration = 60;
+  let vaultRemaining = 60;
+  let vaultInterval = null;
+  let vaultNotes = JSON.parse(localStorage.getItem('psc_vault_notes') || '[]');
+  let vaultMedia = JSON.parse(localStorage.getItem('psc_vault_media') || '[]');
+
+  function updateVaultDots() {
+    document.querySelectorAll('#vaultPinDots .pin-dot').forEach((d, i) => {
+      d.classList.toggle('filled', i < enteredVaultPin.length);
+    });
+  }
+  function updateVaultTimerUI() {
+    const m = String(Math.floor(vaultRemaining / 60)).padStart(2, '0');
+    const s = String(vaultRemaining % 60).padStart(2, '0');
+    document.getElementById('vaultTimerBadge').textContent = `${m}:${s}`;
+  }
+  function startVaultTimer() {
+    clearInterval(vaultInterval);
+    vaultRemaining = vaultDuration;
+    updateVaultTimerUI();
+    vaultInterval = setInterval(() => {
+      vaultRemaining--;
+      updateVaultTimerUI();
+      if (vaultRemaining <= 0) lockVault(true);
+    }, 1000);
+  }
+  function resetVaultIdle() {
+    if (vaultUnlocked) { vaultRemaining = vaultDuration; updateVaultTimerUI(); }
+  }
+  document.getElementById('vaultUnlockedView').addEventListener('pointerdown', resetVaultIdle, { passive: true });
+  document.getElementById('vaultUnlockedView').addEventListener('keydown', resetVaultIdle, { passive: true });
+
+  function unlockVault() {
+    vaultUnlocked = true;
+    enteredVaultPin = '';
+    updateVaultDots();
+    document.getElementById('vaultLockedView').style.display = 'none';
+    document.getElementById('vaultUnlockedView').style.display = 'flex';
+    renderVaultNotes();
+    renderVaultMedia();
+    startVaultTimer();
+  }
+  function lockVault(notify) {
+    vaultUnlocked = false;
+    enteredVaultPin = '';
+    clearInterval(vaultInterval);
+    updateVaultDots();
+    document.getElementById('vaultLockedView').style.display = 'block';
+    document.getElementById('vaultUnlockedView').style.display = 'none';
+    if (notify) toast('Vault Locked');
+  }
+
+  document.querySelectorAll('#vaultKeypad .v-key').forEach(btn => {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const k = btn.dataset.vkey;
+      if (k === 'C') enteredVaultPin = '';
+      else if (k === 'B') enteredVaultPin = enteredVaultPin.slice(0, -1);
+      else if (enteredVaultPin.length < 4) enteredVaultPin += k;
+      updateVaultDots();
+      if (enteredVaultPin.length === 4) {
+        if (enteredVaultPin === vaultPin) {
+          unlockVault();
+        } else {
+          toast('Incorrect PIN');
+          enteredVaultPin = '';
+          setTimeout(updateVaultDots, 150);
+        }
+      }
+    });
+  });
+
+  document.querySelectorAll('#vaultTimerBtns button[data-sec]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      vaultDuration = parseInt(btn.dataset.sec, 10);
+      document.querySelectorAll('#vaultTimerBtns button[data-sec]').forEach(b => b.classList.toggle('active-mode', b === btn));
+      startVaultTimer();
+    });
+  });
+  document.getElementById('vaultLockNowBtn').addEventListener('click', () => lockVault(true));
+
+  function renderVaultNotes() {
+    const list = document.getElementById('vaultNotesList');
+    list.innerHTML = vaultNotes.map((n, idx) => `<div class="note-item"><span>${n}</span><button class="btn sm danger" data-del="${idx}">Del</button></div>`).join('');
+    list.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      vaultNotes.splice(parseInt(b.dataset.del, 10), 1);
+      localStorage.setItem('psc_vault_notes', JSON.stringify(vaultNotes));
+      renderVaultNotes();
+    }));
+  }
+  document.getElementById('vaultSaveNoteBtn').addEventListener('click', () => {
+    const txt = document.getElementById('vaultNoteInput').value.trim();
+    if (!txt) return;
+    vaultNotes.unshift(txt);
+    localStorage.setItem('psc_vault_notes', JSON.stringify(vaultNotes));
+    document.getElementById('vaultNoteInput').value = '';
+    renderVaultNotes();
+    toast('Note Saved');
+  });
+
+  function renderVaultMedia() {
+    const gal = document.getElementById('vaultGallery');
+    gal.innerHTML = vaultMedia.map((m, idx) => `<div class="gallery-item">${m.type==='image' ? `<img src="${m.src}" alt="Vault"/>` : `<video src="${m.src}" controls></video>`}<button class="gallery-del" data-mdel="${idx}">×</button></div>`).join('');
+    gal.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      vaultMedia.splice(parseInt(b.dataset.mdel, 10), 1);
+      localStorage.setItem('psc_vault_media', JSON.stringify(vaultMedia));
+      renderVaultMedia();
+    }));
+  }
+  function handleVaultFile(input, type) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      vaultMedia.unshift({ type, src: reader.result });
+      try { localStorage.setItem('psc_vault_media', JSON.stringify(vaultMedia)); } catch (_) {}
+      renderVaultMedia();
+      toast('Added to Vault');
+    };
+    reader.readAsDataURL(file);
+  }
+  document.getElementById('vaultPhotoInput').addEventListener('change', (e) => handleVaultFile(e.target, 'image'));
+  document.getElementById('vaultVideoInput').addEventListener('change', (e) => handleVaultFile(e.target, 'video'));
+
+  document.getElementById('vaultUpdatePinBtn').addEventListener('click', () => {
+    const oldP = document.getElementById('vaultOldPin').value.trim();
+    const newP = document.getElementById('vaultNewPin').value.trim();
+    if (oldP !== vaultPin) { toast('Old PIN incorrect'); return; }
+    if (!/^\d{4}$/.test(newP)) { toast('New PIN must be 4 digits'); return; }
+    vaultPin = newP;
+    localStorage.setItem('psc_vault_pin', vaultPin);
+    document.getElementById('vaultOldPin').value = '';
+    document.getElementById('vaultNewPin').value = '';
+    toast('Vault PIN Updated');
+  });
+
+  // ===== OWNERSHIP CERTIFICATE (PIN hidden everywhere) =====
+  let ownerPin = localStorage.getItem('psc_owner_pin') || '157532';
+  const DEFAULT_CERT = {
+    top: 'PYTHON',
+    title: 'OWNERSHIP CERTIFICATE',
+    footer: '🔒 Secure Ownership ID',
+    fields: [
+      { label: '• NAME', value: 'Muhammad Shahmeer' },
+      { label: '• ROLL NO', value: '377' },
+      { label: '• INSTITUTE', value: 'Allama Muhammad Iqbal College Sialkot' },
+      { label: '• CREATOR', value: 'Muhammad Shahmeer' },
+      { label: '• ID', value: 'PYTHON-SC-377' },
+      { label: '• STATUS', value: 'VERIFIED OWNER' }
+    ]
+  };
+  let certData = JSON.parse(localStorage.getItem('psc_cert_data') || JSON.stringify(DEFAULT_CERT));
+  let pendingOwnerAction = null;
+
+  function saveCert() {
+    localStorage.setItem('psc_cert_data', JSON.stringify(certData));
+  }
+  function renderCert() {
+    document.getElementById('certTopText').textContent = certData.top;
+    document.getElementById('certMainTitle').textContent = certData.title;
+    document.getElementById('certFooterText').textContent = certData.footer;
+    const grid = document.getElementById('certFieldsGrid');
+    grid.innerHTML = '';
+    certData.fields.forEach((f, idx) => {
+      const box = document.createElement('div');
+      box.className = 'cert-box';
+      box.innerHTML = `<div class="c-lbl">${f.label}</div><div class="c-val">${f.value}</div>`;
+      box.addEventListener('click', () => requireOwnerPin(() => openFieldEditor(idx)));
+      grid.appendChild(box);
+    });
+  }
+  renderCert();
+
+  function requireOwnerPin(cb) {
+    pendingOwnerAction = cb;
+    document.getElementById('ownerPinInput').value = '';
+    document.getElementById('ownerPinModal').classList.add('open');
+  }
+  document.getElementById('closeOwnerPinModal').addEventListener('click', () => {
+    document.getElementById('ownerPinModal').classList.remove('open');
+    pendingOwnerAction = null;
+  });
+  document.getElementById('ownerPinVerifyBtn').addEventListener('click', () => {
+    const val = document.getElementById('ownerPinInput').value.trim();
+    if (val === ownerPin) {
+      document.getElementById('ownerPinModal').classList.remove('open');
+      if (pendingOwnerAction) { const fn = pendingOwnerAction; pendingOwnerAction = null; fn(); }
+    } else {
+      toast('Wrong PIN');
+    }
+  });
+
+  function openTextEditor(heading, currentVal, onSave) {
+    document.getElementById('ownerEditHeading').innerHTML = `${heading} <button class="btn sm" id="closeOwnerEditModal">✕</button>`;
+    document.getElementById('ownerEditBody').innerHTML = `<input type="text" id="oeTextInput" value="${currentVal.replace(/"/g,'&quot;')}" />`;
+    document.getElementById('ownerEditActions').innerHTML = `<button class="btn primary" id="oeSaveBtn">Save</button>`;
+    document.getElementById('ownerEditModal').classList.add('open');
+    document.getElementById('closeOwnerEditModal').onclick = () => document.getElementById('ownerEditModal').classList.remove('open');
+    document.getElementById('oeSaveBtn').onclick = () => {
+      onSave(document.getElementById('oeTextInput').value);
+      saveCert(); renderCert();
+      document.getElementById('ownerEditModal').classList.remove('open');
+    };
+  }
+
+  function openFieldEditor(idx) {
+    const f = idx === -1 ? { label: '', value: '' } : certData.fields[idx];
+    document.getElementById('ownerEditHeading').innerHTML = `${idx===-1?'Add New Field':'Edit Field'} <button class="btn sm" id="closeOwnerEditModal">✕</button>`;
+    document.getElementById('ownerEditBody').innerHTML = `
+      <label style="font-size:11px;font-weight:700;">Title</label>
+      <input type="text" id="oeLbl" value="${f.label.replace(/"/g,'&quot;')}" style="margin-bottom:8px;" />
+      <label style="font-size:11px;font-weight:700;">Detail</label>
+      <input type="text" id="oeVal" value="${f.value.replace(/"/g,'&quot;')}" />
+    `;
+    document.getElementById('ownerEditActions').innerHTML = `
+      ${idx !== -1 ? '<button class="btn danger" id="oeDelBtn">Delete</button>' : ''}
+      <button class="btn primary" id="oeSaveBtn">Save</button>
+    `;
+    document.getElementById('ownerEditModal').classList.add('open');
+    document.getElementById('closeOwnerEditModal').onclick = () => document.getElementById('ownerEditModal').classList.remove('open');
+    if (idx !== -1) {
+      document.getElementById('oeDelBtn').onclick = () => {
+        certData.fields.splice(idx, 1); saveCert(); renderCert();
+        document.getElementById('ownerEditModal').classList.remove('open');
+      };
+    }
+    document.getElementById('oeSaveBtn').onclick = () => {
+      const nl = document.getElementById('oeLbl').value.trim();
+      const nv = document.getElementById('oeVal').value.trim();
+      if (!nl && !nv) return;
+      if (idx === -1) certData.fields.push({ label: nl, value: nv });
+      else certData.fields[idx] = { label: nl, value: nv };
+      saveCert(); renderCert();
+      document.getElementById('ownerEditModal').classList.remove('open');
+    };
+  }
+
+  document.getElementById('certTopText').addEventListener('click', () => requireOwnerPin(() => openTextEditor('Edit Top Label', certData.top, v => certData.top = v)));
+  document.getElementById('certMainTitle').addEventListener('click', () => requireOwnerPin(() => openTextEditor('Edit Heading', certData.title, v => certData.title = v)));
+  document.getElementById('certFooterText').addEventListener('click', () => requireOwnerPin(() => openTextEditor('Edit Footer Text', certData.footer, v => certData.footer = v)));
+  document.getElementById('certAddFieldBtn').addEventListener('click', () => requireOwnerPin(() => openFieldEditor(-1)));
+  document.getElementById('certChangePinBtn').addEventListener('click', () => {
+    requireOwnerPin(() => {
+      document.getElementById('ownerEditHeading').innerHTML = `Change Owner PIN <button class="btn sm" id="closeOwnerEditModal">✕</button>`;
+      document.getElementById('ownerEditBody').innerHTML = `<input type="password" id="oeNewPin" placeholder="Enter new PIN" />`;
+      document.getElementById('ownerEditActions').innerHTML = `<button class="btn primary" id="oeSavePinBtn">Update PIN</button>`;
+      document.getElementById('ownerEditModal').classList.add('open');
+      document.getElementById('closeOwnerEditModal').onclick = () => document.getElementById('ownerEditModal').classList.remove('open');
+      document.getElementById('oeSavePinBtn').onclick = () => {
+        const np = document.getElementById('oeNewPin').value.trim();
+        if (!np) { toast('Enter a valid PIN'); return; }
+        ownerPin = np;
+        localStorage.setItem('psc_owner_pin', ownerPin);
+        document.getElementById('ownerEditModal').classList.remove('open');
+        toast('Owner PIN Updated');
+      };
+    });
+  });
+
+  updateDisplay();
+})();
+</script>
+</body>
+</html>
